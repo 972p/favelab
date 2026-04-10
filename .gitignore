@@ -75,6 +75,7 @@ next-env.d.ts
 # 🐳 Docker / Infrastructure
 # ──────────────────────────────────
 # Configs Traefik dynamiques (générées à la volée)
+traefik.json
 traefik_config/dynamic_routes.yml
 traefik_config/kali_user_*.yml
 
