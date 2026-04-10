@@ -1,0 +1,46 @@
+version: '3.8'
+
+services:
+  traefik:
+    image: traefik:v2.10
+    container_name: traefik
+    command:
+      - "--api.insecure=true"
+      - "--providers.docker=true"
+      - "--providers.docker.exposedbydefault=false"
+      - "--entrypoints.web.address=:80"
+      - "--entrypoints.websecure.address=:443"
+      - "--serversTransport.insecureSkipVerify=true"
+    ports:
+      - "80:80"
+      - "443:443"
+      - "8080:8080" # Dashboard Traefik (dev)
+    volumes:
+      - "//var/run/docker.sock:/var/run/docker.sock:ro"
+    networks:
+      - kalilab-network
+
+  backend:
+    build: .
+    container_name: kalilab-api
+    volumes:
+      - .:/app
+      # Nécessaire pour l'étape 3 : communiquer avec Docker depuis le backend
+      - "/var/run/docker.sock:/var/run/docker.sock"
+    environment:
+      - DATABASE_URL=sqlite:///./kalilab_dev.db # A changer par postgres en prod
+    labels:
+      - "traefik.enable=true"
+      - "traefik.http.routers.api.rule=Host(`api.kalilab.localhost`)"
+      - "traefik.http.routers.api.entrypoints=web"
+    networks:
+      - kalilab-network
+
+# Exemples pour la suite (PostgreSQL, Redis)
+#  db: ...
+#  redis: ...
+
+networks:
+  kalilab-network:
+    name: kalilab-network
+    driver: bridge

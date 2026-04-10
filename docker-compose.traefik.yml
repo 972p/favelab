@@ -1,0 +1,21 @@
+services:
+  traefik:
+    image: traefik:v2.10
+    container_name: favelab-traefik
+    command:
+      - "--api.insecure=true"
+      - "--providers.file.directory=/etc/traefik/dynamic"
+      - "--providers.file.watch=true"
+      - "--entrypoints.web.address=:80"
+      - "--serverstransport.insecureSkipVerify=true"
+    ports:
+      - "8888:80"
+      - "8082:8080"
+    volumes:
+      - "./traefik_config:/etc/traefik/dynamic"
+    networks:
+      - favelab-network
+
+networks:
+  favelab-network:
+    external: true

@@ -1,0 +1,111 @@
+# ===================================
+# FaveLab / KaliLab - .gitignore
+# ===================================
+
+# ──────────────────────────────────
+# 🐍 Python / Backend
+# ──────────────────────────────────
+__pycache__/
+*.py[cod]
+*$py.class
+*.so
+*.egg
+*.egg-info/
+dist/
+build/
+.eggs/
+
+# Environnement virtuel
+venv/
+env/
+.venv/
+ENV/
+
+# Base de données SQLite locale
+*.db
+*.sqlite
+*.sqlite3
+
+# Variables d'environnement
+.env
+.env.local
+.env.production
+.env.*.local
+
+# Logs Python
+*.log
+pip-log.txt
+pip-delete-this-directory.txt
+
+# Scripts utilitaires (migrations, fixes)
+backend/create_admin.py
+backend/fix_*.py
+backend/migrate_*.py
+backend/set_*.py
+backend/test_*.py
+
+# ──────────────────────────────────
+# ⚛️  Next.js / Frontend
+# ──────────────────────────────────
+node_modules/
+.next/
+out/
+.cache/
+*.tsbuildinfo
+next-env.d.ts
+
+# ──────────────────────────────────
+# 🔐 Sécurité — NE JAMAIS COMMIT
+# ──────────────────────────────────
+*.pem
+*.key
+*.crt
+*.p12
+*.pfx
+
+# Credentials Cloudflare Tunnel
+.cloudflared/
+
+# Tokens, secrets
+*secret*
+*credentials*
+*token*
+
+# ──────────────────────────────────
+# 🐳 Docker / Infrastructure
+# ──────────────────────────────────
+# Configs Traefik dynamiques (générées à la volée)
+traefik_config/dynamic_routes.yml
+traefik_config/kali_user_*.yml
+
+# ──────────────────────────────────
+# 💻 OS & Éditeurs
+# ──────────────────────────────────
+# Windows
+Thumbs.db
+ehthumbs.db
+Desktop.ini
+$RECYCLE.BIN/
+
+# macOS
+.DS_Store
+.AppleDouble
+.LSOverride
+._*
+
+# VS Code
+.vscode/
+!.vscode/extensions.json
+
+# JetBrains
+.idea/
+*.iml
+
+# ──────────────────────────────────
+# 📦 Divers
+# ──────────────────────────────────
+*.zip
+*.tar.gz
+*.rar
+coverage/
+.nyc_output/
