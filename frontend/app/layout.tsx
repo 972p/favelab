@@ -107,9 +107,9 @@ function Sidebar() {
 function SidebarWrapper() {
   const { user } = useAuth();
   const pathname = usePathname();
-  // console.log("Sidebar check:", { user: !!user, path: pathname });
   const isAuthPage = pathname === "/login" || pathname === "/register";
-  return !isAuthPage && user ? <Sidebar /> : null;
+  const isCardPage = pathname.startsWith("/card");
+  return !isAuthPage && !isCardPage && user ? <Sidebar /> : null;
 }
 
 export default function RootLayout({
@@ -121,6 +121,12 @@ export default function RootLayout({
     <html lang="fr" className="dark">
       <head>
         <title>FaveLab Platform</title>
+        <meta name="apple-mobile-web-app-capable" content="yes" />
+        <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+        <meta name="apple-mobile-web-app-title" content="FaveCard" />
+        <meta name="mobile-web-app-capable" content="yes" />
+        <meta name="theme-color" content="#080810" />
+        <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
       </head>
       <body className={`${inter.className} bg-slate-950 text-slate-100`}>
         <AuthProvider>

@@ -503,7 +503,7 @@ export default function ProfilePage() {
           <div className="group relative">
             <div className="absolute -inset-1 bg-gradient-to-r from-fuchsia-600 to-pink-500 rounded-2xl blur opacity-25 group-hover:opacity-50 transition duration-1000"></div>
             <div className="relative bg-white p-4 rounded-2xl shadow-xl">
-               <QRCodeCanvas value={`https://lab.favelas.eu/profile/${user.id}`} size={140} />
+               <QRCodeCanvas value={`https://lab.favelas.eu/card/${user.id}`} size={140} />
             </div>
           </div>
 
@@ -518,11 +518,11 @@ export default function ProfilePage() {
             
             <div className="flex flex-wrap justify-center lg:justify-start gap-4">
               <div className="flex items-center gap-2 bg-slate-950 px-4 py-2 rounded-xl border border-slate-800 font-mono text-xs text-slate-500">
-                lab.favelas.eu/profile/{user.id}
+                lab.favelas.eu/card/{user.id} 
               </div>
               <button 
                 onClick={() => {
-                  navigator.clipboard.writeText(`https://lab.favelas.eu/profile/${user.id}`);
+                  navigator.clipboard.writeText(`https://lab.favelas.eu/card/${user.id}`);
                   alert("Lien NFC copié !");
                 }}
                 className="flex items-center gap-2 px-4 py-2 bg-slate-800 hover:bg-slate-700 text-white text-xs font-bold rounded-xl transition-all"
