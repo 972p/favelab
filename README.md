@@ -1,6 +1,6 @@
-# KaliLab Platform 🚀
+# FaveLab Platform 🚀
 
-Bienvenue sur KaliLab, votre plateforme de pentesting à la demande. Ce projet permet de spawner dynamiquement et de manière sécurisée des conteneurs isolés **Kali Linux** accessibles directement depuis votre navigateur web, avec du routage sub-domain dynamique.
+Bienvenue sur FaveLab, votre plateforme de pentesting à la demande. Ce projet permet de spawner dynamiquement et de manière sécurisée des conteneurs isolés **Kali Linux** accessibles directement depuis votre navigateur web, avec du routage sub-domain dynamique.
 
 Le projet est divisé en deux parties principales :
 - Un **Backend** en Python/FastAPI pour l'orchestration via les sockets Docker.
@@ -23,7 +23,7 @@ Suivez ces étapes dans l'ordre pour lancer complètement la plateforme. Vous de
 
 ### Étape 1 : Démarrer le Routeur Traefik (Backend)
 
-Traefik écoute Docker et va se charger de rediriger dynamiquement le trafic vers votre machine Kali en utilisant de belles URL (ex: *https://user.kalilab.localhost*).
+Traefik écoute Docker et va se charger de rediriger dynamiquement le trafic vers votre machine Kali en utilisant de belles URL (ex: *https://user.favelab.localhost*).
 
 Ouvrez un terminal et exécutez vos commandes :
 ```bash
