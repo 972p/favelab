@@ -22,6 +22,7 @@ class User(Base):
     badges = Column(String, nullable=True, default="") # liste CSV de badges débloqués
     role = Column(Enum(RoleEnum), default=RoleEnum.FREE)
     is_active = Column(Boolean, default=True)
+    verification_token = Column(String, unique=True, index=True, nullable=True)
     two_factor_secret = Column(String, nullable=True) # Secret TOTP chiffré ou brut
     two_factor_enabled = Column(Boolean, default=False)
     created_at = Column(DateTime(timezone=True), server_default=func.now())

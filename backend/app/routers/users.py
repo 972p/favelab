@@ -14,11 +14,13 @@ from ..utils.auth import (
     require_role, 
     ACCESS_TOKEN_EXPIRE_MINUTES
 )
+from ..utils.email import send_verification_email, generate_verification_token
+import secrets
 
 router = APIRouter(prefix="/api/auth", tags=["Gestion Utilisateurs & Auth"])
 
 @router.post("/register", response_model=schemas.UserResponse, status_code=status.HTTP_201_CREATED)
-def register(user: schemas.UserCreate, db: Session = Depends(get_db)):
+async def register(user: schemas.UserCreate, db: Session = Depends(get_db)):
     # Vérifie si l'email existe déjà
     db_user = db.query(models.User).filter(models.User.email == user.email).first()
     if db_user:
@@ -27,16 +29,33 @@ def register(user: schemas.UserCreate, db: Session = Depends(get_db)):
     # Hash le mot de passe
     hashed_password = get_password_hash(user.password)
     
-    # Crée l'utilisateur (Par défaut, Rôle = Gratuit via le modèle SQLAlchemy)
+    # Crée l'utilisateur
     new_user = models.User(
         email=user.email,
         hashed_password=hashed_password,
-        avatar=user.avatar
+        avatar=user.avatar,
+        is_active=True
     )
     db.add(new_user)
     db.commit()
     db.refresh(new_user)
+    
     return new_user
+
+@router.get("/verify-email")
+def verify_email(token: str, db: Session = Depends(get_db)):
+    """Active un compte utilisateur via son token de vérification"""
+    user = db.query(models.User).filter(models.User.verification_token == token).first()
+    if not user:
+        raise HTTPException(status_code=400, detail="Token de vérification invalide ou expiré")
+    
+    if user.is_active:
+        return {"message": "Compte déjà actif"}
+    
+    user.is_active = True
+    user.verification_token = None # Clear token after use
+    db.commit()
+    return {"message": "Votre compte a été activé avec succès. Vous pouvez maintenant vous connecter."}
 
 @router.post("/login", response_model=schemas.Token)
 def login(form_data: OAuth2PasswordRequestForm = Depends(), db: Session = Depends(get_db)):
@@ -47,6 +66,12 @@ def login(form_data: OAuth2PasswordRequestForm = Depends(), db: Session = Depend
             status_code=status.HTTP_401_UNAUTHORIZED,
             detail="Email ou mot de passe incorrect",
             headers={"WWW-Authenticate": "Bearer"},
+        )
+    
+    if not user.is_active:
+        raise HTTPException(
+            status_code=status.HTTP_403_FORBIDDEN,
+            detail="Votre compte n'est pas encore activé. Veuillez vérifier vos emails."
         )
     
     # Génère le Token

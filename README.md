@@ -1,90 +1,94 @@
 # FaveLab Platform 🚀
 
-Bienvenue sur FaveLab, votre plateforme de pentesting à la demande. Ce projet permet de spawner dynamiquement et de manière sécurisée des conteneurs isolés **Kali Linux** accessibles directement depuis votre navigateur web, avec du routage sub-domain dynamique.
+Bienvenue sur **FaveLab**, votre plateforme de pentesting à la demande. Ce projet permet de spawner dynamiquement et de manière sécurisée des conteneurs isolés **Kali Linux** accessibles directement depuis votre navigateur web, avec un routage sub-domaine dynamique et une infrastructure ultra-performante.
 
-Le projet est divisé en deux parties principales :
-- Un **Backend** en Python/FastAPI pour l'orchestration via les sockets Docker.
-- Un **Frontend** en React/Next.js offrant un superbe Dashboard d'interface.
+## ✨ Nouvelles Fonctionnalités & Améliorations
+
+- 🛠️ **Routage Dynamique Étendu** : Traefik gère désormais automatiquement les sous-domaines (ex: `user-kali.favelas.eu`) via des labels Docker et une reconstruction dynamique des routes.
+- 🔐 **Sécurité Renforcée (2FA)** : Support de l'authentification à deux facteurs (TOTP) pour sécuriser votre compte.
+- ⚡ **Tiers de Ressources (QoS)** : Allocation automatique de CPU et RAM selon votre rôle (FREE, PRO, VIP/ADMIN).
+- 🌐 **Accès Remote via Cloudflare** : Tunneling pré-configuré pour une exposition sécurisée sur le web via `favelas.eu`.
+- 📊 **Dashboard Avancé** : Statistiques d'utilisation en temps réel et suivi des sessions de lab.
 
 ---
 
 ## 🛠️ Pré-requis d'Installation
 
-Avant de commencer, assurez-vous d'avoir les logiciels suivants installés sur votre machine (Windows/Mac/Linux) :
-1. **[Docker Desktop](https://www.docker.com/products/docker-desktop/)** (doit être configuré et en cours d'exécution).
+1. **[Docker Desktop](https://www.docker.com/products/docker-desktop/)** : Doit être configuré (Enable Docker Compose V2).
 2. **[Python 3.9+](https://www.python.org/downloads/)**
-3. **[Node.js 18+](https://nodejs.org/)** (vient avec la commande `npm`)
+3. **[Node.js 18+](https://nodejs.org/)**
+4. **[Cloudflared](https://developers.cloudflare.com/cloudflare-one/connections/connect-apps/install-and-setup/installation/)** (Optionnel, pour le tunnel).
 
 ---
 
-## 🚀 Démarrage Rapide (Step-by-step)
+## 🚀 Démarrage Rapide
 
-Suivez ces étapes dans l'ordre pour lancer complètement la plateforme. Vous devrez ouvrir **deux terminaux distincts**.
+### Étape 1 : Infrastructure & Routage (Traefik)
 
-### Étape 1 : Démarrer le Routeur Traefik (Backend)
+Traefik est le cœur du réseau. Il écoute le socket Docker pour créer les routes au vol.
 
-Traefik écoute Docker et va se charger de rediriger dynamiquement le trafic vers votre machine Kali en utilisant de belles URL (ex: *https://user.favelab.localhost*).
-
-Ouvrez un terminal et exécutez vos commandes :
 ```bash
 cd backend
-docker-compose up -d
+docker-compose -f docker-compose.traefik.yml up -d
 ```
-*(Cela va télécharger l'image Traefik et lancer le conteneur en arrière-plan).*
 
-### Étape 2 : Lancer l'API FastAPI (Backend)
+### Étape 2 : Backend API (FastAPI)
 
-L'API orchestre de son côté la création des machines Kali et la gestion de vos utilisateurs.
+L'API orchestre la création des machines Kali et la gestion utilisateur.
 
-Toujours dans le dossier `backend` :
 ```bash
-# 1. Optionnel mais recommandé : Créez un environnement virtuel Python
-python -m venv venv
-# Activez-le (Sous Windows) :
-venv\Scripts\activate
-# (Sous Mac/Linux) : "source venv/bin/activate"
-
-# 2. Installez les dépendances
+cd backend
+# Installation des dépendances
 pip install -r requirements.txt
 
-# 3. Démarrez le serveur (Restez sur ce terminal)
+# Initialisation optionnelle de l'Admin
+python set_admin_special.py --email admin@example.com
+
+# Lancement
 uvicorn main:app --reload
 ```
-L'API est maintenant disponible sur `http://localhost:8000`.
+*L'API est accessible sur `http://api.kalilab.localhost` ou `https://api-lab.favelas.eu`.*
 
-### Étape 3 : Lancer le Dashboard (Frontend)
-
-Ouvrez un **NOUVEAU** terminal pour le frontend.
+### Étape 3 : Frontend Dashboard (Next.js)
 
 ```bash
 cd frontend
-
-# 1. Installez les paquets (la première fois)
 npm install
-
-# 2. Démarrez le serveur de développement React
 npm run dev
 ```
-Le Frontend est maintenant disponible sur `http://localhost:3000`.
+*Dashboard disponible sur `http://localhost:3000` ou `https://lab.favelas.eu`.*
+
+### Étape 4 : Connexion Distante (Optionnel)
+
+Si vous souhaitez exposer votre lab sur internet :
+```bash
+./run_tunnel.bat
+```
 
 ---
 
-## 🎮 Comment ça marche ?
+## 🏗️ Architecture Technique
 
-1. Rendez-vous sur [http://localhost:3000](http://localhost:3000) dans votre navigateur.
-2. Admirez l'interface.
-3. Cliquez sur le bouton **"Lancer Kali Linux"**.
-4. Le Backend enverra une demande à Docker qui va lancer l'image `kasmweb/kali-linux-full`.
-5. Traefik assignera les accès au port. Vous profiterez de Kali !
+### 🛰️ Orchestration Docker
+Le `docker_service.py` pilote l'API Docker pour :
+- Spawner des images `kasmweb/kali-rolling-desktop`.
+- Assigner des **Resource Limits** (ex: VIP = 4GB RAM, 2 CPUs).
+- Générer des mots de passe VNC sécurisés au démarrage.
 
-## 🏗️ Architecture des Dossiers
+### 🛡️ Authentification
+- **JWT** (JSON Web Tokens) pour la session.
+- **BCrypt** pour le hachage des mots de passe.
+- **2FA / TOTP** via l'application Google Authenticator ou FreeOTP.
 
-* `/backend/`
-  * `app/` : Logique de l'API (Authentifications, Modèles BDD, Routes).
-  * `app/services/docker_service.py` : Pilote Docker via l'API, alloue les CPU/RAM, génère les tokens sécurisés.
-  * `docker-compose.yml` : Gère le réseau local et le routeur Traefik.
-* `/frontend/` 
-  * `app/page.tsx` : Dashboard Principal (Graphiques, Stats).
-  * `app/support/page.tsx` : Interface de support utilisateur.
-  * `components/Chatbot.tsx` : Assistant intelligent intégré.
-  * `app/globals.css` : Styles fondamentaux du mode Sombre / Glassmorphism.
+### 🛣️ Routage Traefik
+Le système utilise un mélange de **Docker Labels** et de **Dynamic File Config** (`dynamic_routes.yml`) pour assurer que le Frontend, le Backend et chaque instance Kali isolée cohabitent sur le même port 80/443.
+
+---
+
+## 🎮 Navigation dans le projet
+
+* `/backend/app/services/` : Orchestration Docker & Services métiers.
+* `/backend/app/routers/` : Endpoints API (Auth, Instances, Stats).
+* `/frontend/components/` : Composants UI (Sidebar, AuthProvider, Chatbot).
+* `/traefik_config/` : Configuration dynamique du routeur.
+

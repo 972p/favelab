@@ -35,7 +35,12 @@ export default function RegisterPage() {
         router.push("/login");
       } else {
         const errData = await response.json();
-        setError(errData.detail || "Erreur lors de l'inscription");
+        // Si c'est une erreur de validation (422), on récupère le premier message
+        if (Array.isArray(errData.detail)) {
+          setError(errData.detail[0].msg);
+        } else {
+          setError(errData.detail || "Erreur lors de l'inscription");
+        }
       }
     } catch (err) {
       setError("Erreur de connexion au serveur");

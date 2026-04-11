@@ -39,7 +39,8 @@ export const AuthProvider = ({ children }: { children: React.ReactNode }) => {
       fetchUser(savedToken);
     } else {
       setIsLoading(false);
-      if (pathname !== "/login" && pathname !== "/register") {
+      const isPublicRoute = pathname === "/login" || pathname === "/register" || pathname === "/verify" || pathname.startsWith("/card");
+      if (!isPublicRoute) {
         router.push("/login");
       }
     }

@@ -1,4 +1,10 @@
 from fastapi import FastAPI
+from dotenv import load_dotenv
+import os
+
+# Chargement des variables d'environnement
+load_dotenv()
+
 from app.database import engine, Base
 from app.routers import users, instances, stats, labs, admin
 from fastapi.middleware.cors import CORSMiddleware

@@ -28,6 +28,7 @@ def get_resource_limits(role: str):
     else:  # VIP / ADMIN
         return {"mem_limit": "4g", "nano_cpus": int(2 * 1e9)}
 
+
 def rebuild_traefik_config():
     """Reconstruit le fichier de routes Traefik global depuis les labels des conteneurs actifs."""
     if not client:
@@ -37,30 +38,59 @@ def rebuild_traefik_config():
     services = {}
 
     try:
+        # On cherche tous les conteneurs de lab
         containers = client.containers.list(filters={"name": "kali_user_"})
         for c in containers:
             name = c.name
             hostname = c.labels.get("FaveLab.hostname")
             if not hostname:
                 continue
+            
             routers[name] = {
                 "rule": f"Host(`{hostname}`)",
-                "service": name,
-                "entryPoints": ["web"]
+                "service": name
             }
             services[name] = {
                 "loadBalancer": {
                     "servers": [{"url": f"https://{name}:6901"}]
                 }
             }
+        
+        # Ajout des routes système pour assurer que favelab-traefik peut tout gérer
+        routers["frontend"] = {
+            "rule": "Host(`lab.favelas.eu`) || Host(`localhost`) || Host(`127.0.0.1`)",
+            "service": "frontend"
+        }
+        services["frontend"] = {
+            "loadBalancer": {
+                "servers": [{"url": "http://host.docker.internal:3000"}]
+            }
+        }
+        
+        routers["backend"] = {
+            "rule": "Host(`api-lab.favelas.eu`) || Host(`api.kalilab.localhost`)",
+            "service": "backend"
+        }
+        services["backend"] = {
+            "loadBalancer": {
+                "servers": [{"url": "http://host.docker.internal:8000"}]
+            }
+        }
+        
+        config = {
+            "http": {
+                "routers": routers,
+                "services": services
+            }
+        }
+        
+        # Écriture propre en YAML (style bloc pour éviter les erreurs de parsing)
+        with open(GLOBAL_ROUTES_FILE, "w") as f:
+            yaml.dump(config, f, default_flow_style=False)
+            
+        logging.info(f"Traefik dynamic_routes.yml rebuilt with {len(routers)} route(s).")
     except Exception as e:
         logging.error(f"rebuild_traefik_config error: {e}")
-        return
-
-    config = {"http": {"routers": routers, "services": services}}
-    with open(GLOBAL_ROUTES_FILE, "w") as f:
-        yaml.dump(config, f)
-    logging.info(f"Traefik dynamic_routes.yml rebuilt with {len(routers)} route(s).")
 
 def start_kali_instance(user_id: int, username: str, role: str):
     if not client:
@@ -87,6 +117,17 @@ def start_kali_instance(user_id: int, username: str, role: str):
     limits = get_resource_limits(role)
     host_port = 7000 + user_id
 
+    labels = {
+        "FaveLab.vnc_password": vnc_password,
+        "FaveLab.username": username,
+        "FaveLab.hostname": hostname,
+        "traefik.enable": "true",
+        f"traefik.http.routers.kali_user_{user_id}.rule": f"Host(`{hostname}`)",
+        f"traefik.http.routers.kali_user_{user_id}.entrypoints": "web",
+        f"traefik.http.services.kali_user_{user_id}.loadbalancer.server.port": "6901",
+        f"traefik.http.services.kali_user_{user_id}.loadbalancer.server.scheme": "https"
+    }
+
     try:
         container = client.containers.run(
             "kasmweb/kali-rolling-desktop:1.15.0",
@@ -96,18 +137,15 @@ def start_kali_instance(user_id: int, username: str, role: str):
                 "VNC_PW": vnc_password,
                 "VNC_USER": "kasm_user"
             },
-            network="favelab-network",
+            network="kalilab-network",
             shm_size="512m",
-            labels={
-                "FaveLab.vnc_password": vnc_password,
-                "FaveLab.username": username,
-                "FaveLab.hostname": hostname
-            },
+            labels=labels,
             **limits
         )
 
-        # Reconstruction du fichier de routes global
+        # Reconstruction du fichier de routes
         rebuild_traefik_config()
+
 
         return {
             "status": "success",
@@ -129,6 +167,8 @@ def stop_kali_instance(user_id: int):
         container.stop(timeout=10)
         container.remove(force=True)
         rebuild_traefik_config()
+
+
         return True
     except docker.errors.NotFound:
         return False

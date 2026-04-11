@@ -168,7 +168,8 @@ export default function ProfilePage() {
         setEditingUsername(false);
       } else {
         const err = await res.json();
-        setUsernameStatus({ type: "error", msg: err.detail || "Erreur" });
+        const errorMsg = Array.isArray(err.detail) ? err.detail[0].msg : (err.detail || "Erreur");
+        setUsernameStatus({ type: "error", msg: errorMsg });
       }
     } catch { setUsernameStatus({ type: "error", msg: "Erreur de connexion" }); }
     finally { setUsernameLoading(false); }
@@ -214,7 +215,8 @@ export default function ProfilePage() {
         setCurrentPassword(""); setNewPassword(""); setConfirmPassword("");
       } else {
         const err = await res.json();
-        setPwStatus({ type: "error", msg: err.detail || "Erreur" });
+        const errorMsg = Array.isArray(err.detail) ? err.detail[0].msg : (err.detail || "Erreur");
+        setPwStatus({ type: "error", msg: errorMsg });
       }
     } catch { setPwStatus({ type: "error", msg: "Erreur de connexion" }); }
     finally { setPwLoading(false); }
@@ -518,7 +520,7 @@ export default function ProfilePage() {
             
             <div className="flex flex-wrap justify-center lg:justify-start gap-4">
               <div className="flex items-center gap-2 bg-slate-950 px-4 py-2 rounded-xl border border-slate-800 font-mono text-xs text-slate-500">
-                lab.favelas.eu/card/{user.id} 
+                lab.favelas.eu/card/{user.id}
               </div>
               <button 
                 onClick={() => {

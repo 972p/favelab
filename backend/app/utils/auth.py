@@ -8,8 +8,10 @@ from sqlalchemy.orm import Session
 from ..database import get_db
 from ..models import User, RoleEnum
 
+import os
+
 # Note: en production, utiliser une variable d'environnement pour la clé secrète !
-SECRET_KEY = "SUPER_SECRET_KEY_CHANGEME_IN_PROD"
+SECRET_KEY = os.getenv("SECRET_KEY", "SUPER_SECRET_KEY_CHANGEME_IN_PROD")
 ALGORITHM = "HS256"
 ACCESS_TOKEN_EXPIRE_MINUTES = 60 * 24 * 7 # 1 semaine d'expiration
 
